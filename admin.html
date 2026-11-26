@@ -1,0 +1,1696 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard - StudyHub</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .admin-container {
+        display: flex;
+        min-height: 100vh;
+        margin-top: 64px;
+        background-color: #f9fafb;
+      }
+
+      body.dark-mode .admin-container {
+        background-color: #111827;
+      }
+
+      .admin-sidebar {
+        width: 250px;
+        background: white;
+        border-right: 1px solid #e5e7eb;
+        padding: 2rem 0;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        position: fixed;
+        height: calc(100vh - 64px);
+        overflow-y: auto;
+      }
+
+      body.dark-mode .admin-sidebar {
+        background: #1f2937;
+        border-right-color: #374151;
+      }
+
+      .admin-sidebar-item {
+        padding: 1rem 1.5rem;
+        cursor: pointer;
+        border-left: 4px solid transparent;
+        transition: all 0.3s;
+        color: #6b7280;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      body.dark-mode .admin-sidebar-item {
+        color: #d1d5db;
+      }
+
+      .admin-sidebar-item:hover {
+        background-color: #f3f4f6;
+        border-left-color: #3b82f6;
+        color: #3b82f6;
+      }
+
+      body.dark-mode .admin-sidebar-item:hover {
+        background-color: #374151;
+      }
+
+      .admin-sidebar-item.active {
+        background-color: #dbeafe;
+        border-left-color: #3b82f6;
+        color: #3b82f6;
+      }
+
+      body.dark-mode .admin-sidebar-item.active {
+        background-color: #1e3a8a;
+        color: #93c5fd;
+      }
+
+      .admin-main-content {
+        margin-left: 250px;
+        flex: 1;
+        padding: 2rem;
+      }
+
+      .admin-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+
+      .admin-title {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #111827;
+      }
+
+      body.dark-mode .admin-title {
+        color: #f9fafb;
+      }
+
+      .admin-logout-btn {
+        padding: 0.75rem 1.5rem;
+        background: #ef4444;
+        color: white;
+        border: none;
+        border-radius: 0.375rem;
+        cursor: pointer;
+        font-weight: 500;
+        transition: background 0.3s;
+      }
+
+      .admin-logout-btn:hover {
+        background: #dc2626;
+      }
+
+      /* Dashboard Section */
+      .admin-section {
+        display: none;
+      }
+
+      .admin-section.active {
+        display: block;
+      }
+
+      .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+      }
+
+      .dashboard-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        border-left: 4px solid #3b82f6;
+      }
+
+      body.dark-mode .dashboard-card {
+        background: #1f2937;
+        border-left-color: #60a5fa;
+      }
+
+      .dashboard-card-title {
+        font-size: 0.875rem;
+        color: #6b7280;
+        text-transform: uppercase;
+        margin-bottom: 0.5rem;
+      }
+
+      body.dark-mode .dashboard-card-title {
+        color: #9ca3af;
+      }
+
+      .dashboard-card-value {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #111827;
+      }
+
+      body.dark-mode .dashboard-card-value {
+        color: #f9fafb;
+      }
+
+      /* Form Styles */
+      .admin-form {
+        background: white;
+        padding: 2rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+      }
+
+      body.dark-mode .admin-form {
+        background: #1f2937;
+      }
+
+      .form-group {
+        margin-bottom: 1.5rem;
+      }
+
+      .form-group label {
+        display: block;
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+        color: #111827;
+      }
+
+      body.dark-mode .form-group label {
+        color: #f9fafb;
+      }
+
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #d1d5db;
+        border-radius: 0.375rem;
+        font-size: 1rem;
+        font-family: inherit;
+        background: white;
+        color: #111827;
+      }
+
+      body.dark-mode .form-group input,
+      body.dark-mode .form-group select,
+      body.dark-mode .form-group textarea {
+        background: #374151;
+        border-color: #4b5563;
+        color: #f9fafb;
+      }
+
+      .form-group input:focus,
+      .form-group select:focus,
+      .form-group textarea:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+      }
+
+      .form-group textarea {
+        min-height: 120px;
+        resize: vertical;
+      }
+
+      .form-group-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+
+      .btn-submit {
+        padding: 0.75rem 1.5rem;
+        background: #3b82f6;
+        color: white;
+        border: none;
+        border-radius: 0.375rem;
+        cursor: pointer;
+        font-weight: 500;
+        transition: background 0.3s;
+        width: 100%;
+      }
+
+      .btn-submit:hover {
+        background: #2563eb;
+      }
+
+      /* Notices/Documents List */
+      .admin-list {
+        background: white;
+        border-radius: 0.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+      }
+
+      body.dark-mode .admin-list {
+        background: #1f2937;
+      }
+
+      .admin-list-header {
+        display: grid;
+        grid-template-columns: 2fr 2fr 1fr;
+        gap: 1rem;
+        padding: 1rem 1.5rem;
+        background: #f3f4f6;
+        font-weight: 600;
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      body.dark-mode .admin-list-header {
+        background: #374151;
+        border-bottom-color: #4b5563;
+      }
+
+      .admin-list-item {
+        display: grid;
+        grid-template-columns: 2fr 2fr 1fr;
+        gap: 1rem;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #e5e7eb;
+        align-items: center;
+      }
+
+      body.dark-mode .admin-list-item {
+        border-bottom-color: #374151;
+      }
+
+      .admin-list-item:hover {
+        background: #f9fafb;
+      }
+
+      body.dark-mode .admin-list-item:hover {
+        background: #111827;
+      }
+
+      .admin-list-item:last-child {
+        border-bottom: none;
+      }
+
+      .btn-delete {
+        padding: 0.5rem 1rem;
+        background: #ef4444;
+        color: white;
+        border: none;
+        border-radius: 0.375rem;
+        cursor: pointer;
+        font-size: 0.875rem;
+        transition: background 0.3s;
+      }
+
+      .btn-delete:hover {
+        background: #dc2626;
+      }
+
+      .btn-view {
+        padding: 0.5rem 1rem;
+        background: #10b981;
+        color: white;
+        border: none;
+        border-radius: 0.375rem;
+        cursor: pointer;
+        font-size: 0.875rem;
+        transition: background 0.3s;
+        text-decoration: none;
+        display: inline-block;
+      }
+
+      .btn-view:hover {
+        background: #059669;
+      }
+
+      /* File Upload */
+      .file-upload-area {
+        border: 2px dashed #d1d5db;
+        border-radius: 0.5rem;
+        padding: 2rem;
+        text-align: center;
+        background: #f9fafb;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-bottom: 1rem;
+      }
+
+      body.dark-mode .file-upload-area {
+        background: #111827;
+        border-color: #4b5563;
+      }
+
+      .file-upload-area:hover {
+        border-color: #3b82f6;
+        background: #eff6ff;
+      }
+
+      body.dark-mode .file-upload-area:hover {
+        background: #1e3a8a;
+      }
+
+      .file-upload-area.drag-over {
+        border-color: #3b82f6;
+        background: #eff6ff;
+      }
+
+      body.dark-mode .file-upload-area.drag-over {
+        background: #1e3a8a;
+      }
+
+      .file-upload-text {
+        color: #6b7280;
+        margin-bottom: 0.5rem;
+      }
+
+      body.dark-mode .file-upload-text {
+        color: #d1d5db;
+      }
+
+      .file-input {
+        display: none;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: #6b7280;
+      }
+
+      body.dark-mode .empty-state {
+        color: #9ca3af;
+      }
+
+      @media (max-width: 768px) {
+        .admin-container {
+          flex-direction: column;
+        }
+
+        .admin-sidebar {
+          width: 100%;
+          height: auto;
+          position: static;
+          border-right: none;
+          border-bottom: 1px solid #e5e7eb;
+          display: flex;
+          overflow-x: auto;
+        }
+
+        .admin-main-content {
+          margin-left: 0;
+        }
+
+        .admin-list-header,
+        .admin-list-item {
+          grid-template-columns: 1fr;
+        }
+
+        .form-group-row {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+
+  <body class="light-mode">
+    <!-- Navigation Bar -->
+    <nav class="light-mode" id="navbar">
+      <div class="nav-container">
+        <div class="logo" onclick="window.location.href = 'index.html'">
+          <img src="logo.png" alt="StudyHub Logo" class="logo-image" />
+        </div>
+
+        <div class="nav-links">
+          <button class="nav-btn" onclick="window.location.href = 'index.html'">
+            <svg
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+              ></path>
+            </svg>
+            <span>Back to Site</span>
+          </button>
+        </div>
+
+        <div class="nav-right">
+          <button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">
+            <svg
+              width="24"
+              height="24"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              id="moonIcon"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+              ></path>
+            </svg>
+            <svg
+              width="24"
+              height="24"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              id="sunIcon"
+              class="hidden"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
+              ></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Admin Panel -->
+    <div class="admin-container">
+      <!-- Sidebar -->
+      <div class="admin-sidebar">
+        <div
+          class="admin-sidebar-item active"
+          onclick="showAdminSection('dashboard')"
+        >
+          <svg
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+            ></path>
+          </svg>
+          Dashboard
+        </div>
+        <div class="admin-sidebar-item" onclick="showAdminSection('documents')">
+          <svg
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+            ></path>
+          </svg>
+          Manage Documents
+        </div>
+        <div class="admin-sidebar-item" onclick="showAdminSection('notices')">
+          <svg
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6m-7 6a3 3 0 110-6m7 6h2.707a2 2 0 002-2v-1a2 2 0 00-2-2h-.707l2.122-7.02a1 1 0 00-.934-1.355 9.935 9.935 0 00-2.923-.728 1 1 0 00-.08 0H9m4 3V5a2 2 0 00-2-2 2 2 0 00-2 2v6H7a2 2 0 00-2 2 2 2 0 002 2h.75"
+            ></path>
+          </svg>
+          Manage Notices
+        </div>
+        <div class="admin-sidebar-item" onclick="showAdminSection('subjects')">
+          <svg
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+            ></path>
+          </svg>
+          Manage Subjects
+        </div>
+        <div class="admin-sidebar-item" onclick="showAdminSection('contacts')">
+          <svg
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+            ></path>
+          </svg>
+          Contact Messages
+        </div>
+        <hr style="margin: 1rem 0" />
+        <div class="admin-sidebar-item" onclick="adminLogout()">
+          <svg
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+            ></path>
+          </svg>
+          Logout
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="admin-main-content">
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="admin-section active">
+          <div class="admin-header">
+            <h1 class="admin-title">Dashboard</h1>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="dashboard-card">
+              <div class="dashboard-card-title">Total Documents</div>
+              <div class="dashboard-card-value" id="totalDocuments">0</div>
+            </div>
+            <div class="dashboard-card">
+              <div class="dashboard-card-title">Active Notices</div>
+              <div class="dashboard-card-value" id="totalNotices">0</div>
+            </div>
+            <div class="dashboard-card">
+              <div class="dashboard-card-title">Messages Received</div>
+              <div class="dashboard-card-value" id="totalMessages">0</div>
+            </div>
+          </div>
+
+          <div class="admin-form">
+            <h2 style="margin-bottom: 1rem">Welcome to Admin Dashboard</h2>
+            <p>
+              Use the sidebar to manage documents, notices, and view contact
+              messages. All data is securely stored on your device.
+            </p>
+          </div>
+        </div>
+
+        <!-- Documents Section -->
+        <div id="documents" class="admin-section">
+          <div class="admin-header">
+            <h1 class="admin-title">Manage Documents</h1>
+          </div>
+
+          <div class="admin-form">
+            <h3 style="margin-bottom: 1.5rem">Upload Document</h3>
+
+            <div class="form-group-row">
+              <div class="form-group">
+                <label>Course</label>
+                <select id="docCourse" onchange="loadDocumentSubjects()">
+                  <option value="">Select Course</option>
+                  <option value="BCA">BCA</option>
+                  <option value="BITM">BITM</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Semester</label>
+                <select id="docSemester" onchange="loadDocumentSubjects()">
+                  <option value="">Select Semester</option>
+                  <option value="1">1st Semester</option>
+                  <option value="2">2nd Semester</option>
+                  <option value="3">3rd Semester</option>
+                  <option value="4">4th Semester</option>
+                  <option value="5">5th Semester</option>
+                  <option value="6">6th Semester</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Subject (Auto-populated from course & semester)*</label>
+              <select id="docSubject">
+                <option value="">Select Subject</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Document Type</label>
+              <select id="docType">
+                <option value="">Select Type</option>
+                <option value="notes">Notes</option>
+                <option value="questions">Question Papers</option>
+                <option value="syllabus">Syllabus</option>
+                <option value="solution">Solutions</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Upload File (PDF, Images, Documents)</label>
+              <div
+                class="file-upload-area"
+                id="fileUploadArea"
+                onclick="document.getElementById('documentFile').click()"
+              >
+                <svg
+                  width="48"
+                  height="48"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  style="margin: 0 auto 1rem; opacity: 0.5"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 4v16m8-8H4"
+                  ></path>
+                </svg>
+                <div class="file-upload-text">
+                  Click to upload or drag and drop
+                </div>
+                <div style="font-size: 0.875rem; color: #9ca3af">
+                  PDF, Images, or Documents
+                </div>
+              </div>
+              <input type="file" id="documentFile" class="file-input" />
+              <div
+                id="selectedFileName"
+                style="margin-top: 0.5rem; color: #10b981; font-weight: 500"
+              ></div>
+            </div>
+
+            <button class="btn-submit" onclick="uploadDocument()">
+              Upload Document
+            </button>
+          </div>
+
+          <div class="admin-list">
+            <div class="admin-list-header">
+              <div>Document Info</div>
+              <div>Subject</div>
+              <div>Action</div>
+            </div>
+            <div id="documentsList"></div>
+          </div>
+        </div>
+
+        <!-- Notices Section -->
+        <div id="notices" class="admin-section">
+          <div class="admin-header">
+            <h1 class="admin-title">Manage Notices</h1>
+          </div>
+
+          <div class="admin-form">
+            <h3 style="margin-bottom: 1.5rem">Add New Notice</h3>
+
+            <div class="form-group">
+              <label>Notice Title</label>
+              <input
+                type="text"
+                id="noticeTitle"
+                placeholder="e.g., Exam Schedule Released"
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Notice Content</label>
+              <textarea
+                id="noticeContent"
+                placeholder="Enter the notice content here..."
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Notice Type</label>
+              <select id="noticeType">
+                <option value="urgent">Urgent</option>
+                <option value="info">Information</option>
+                <option value="event">Event</option>
+                <option value="announcement">Announcement</option>
+              </select>
+            </div>
+
+            <button class="btn-submit" onclick="addNotice()">
+              Post Notice
+            </button>
+          </div>
+
+          <div class="admin-list">
+            <div class="admin-list-header">
+              <div>Notice</div>
+              <div>Type</div>
+              <div>Action</div>
+            </div>
+            <div id="noticesList"></div>
+          </div>
+        </div>
+
+        <!-- Manage Subjects Section -->
+        <div id="subjects" class="admin-section">
+          <div class="admin-header">
+            <h1 class="admin-title">Manage Subjects</h1>
+          </div>
+
+          <div class="admin-form">
+            <h3 style="margin-bottom: 1.5rem">
+              Edit Subjects for Each Semester
+            </h3>
+
+            <div class="form-group-row">
+              <div class="form-group">
+                <label>Course</label>
+                <select id="subjectCourse" onchange="loadSubjectsForSemester()">
+                  <option value="">Select Course</option>
+                  <option value="BCA">BCA</option>
+                  <option value="BITM">BITM</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Semester</label>
+                <select
+                  id="subjectSemester"
+                  onchange="loadSubjectsForSemester()"
+                >
+                  <option value="">Select Semester</option>
+                  <option value="1">1st Semester</option>
+                  <option value="2">2nd Semester</option>
+                  <option value="3">3rd Semester</option>
+                  <option value="4">4th Semester</option>
+                  <option value="5">5th Semester</option>
+                  <option value="6">6th Semester</option>
+                  <option value="7">7th Semester</option>
+                  <option value="8">8th Semester</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="subjectsEditContainer"></div>
+        </div>
+
+        <!-- Contact Messages Section -->
+        <div id="contacts" class="admin-section">
+          <div class="admin-header">
+            <h1 class="admin-title">Contact Messages</h1>
+          </div>
+
+          <div class="admin-list">
+            <div class="admin-list-header">
+              <div>Sender Information</div>
+              <div>Message</div>
+              <div>Action</div>
+            </div>
+            <div id="contactsList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Admin Panel JavaScript
+      const ADMIN_ID = "aayushpandey";
+      const ADMIN_PASSWORD = "admin123"; // User can change later
+
+      // Check if user is logged in
+      function checkAdminLogin() {
+        const adminSession = sessionStorage.getItem("adminLoggedIn");
+        if (!adminSession) {
+          window.location.href = "index.html?admin=login";
+        }
+      }
+
+      function showAdminSection(sectionName) {
+        // Hide all sections
+        const sections = document.querySelectorAll(".admin-section");
+        sections.forEach((section) => section.classList.remove("active"));
+
+        // Remove active class from all sidebar items
+        const sidebarItems = document.querySelectorAll(".admin-sidebar-item");
+        sidebarItems.forEach((item) => item.classList.remove("active"));
+
+        // Show selected section
+        const targetSection = document.getElementById(sectionName);
+        if (targetSection) {
+          targetSection.classList.add("active");
+        }
+
+        // Add active class to clicked sidebar item
+        event.target.closest(".admin-sidebar-item").classList.add("active");
+
+        // Update dashboard when section is shown
+        if (sectionName === "dashboard") {
+          updateDashboard();
+        } else if (sectionName === "documents") {
+          loadDocuments();
+        } else if (sectionName === "notices") {
+          loadNotices();
+        } else if (sectionName === "subjects") {
+          // Reset dropdowns for subjects section
+          document.getElementById("subjectCourse").value = "";
+          document.getElementById("subjectSemester").value = "";
+          document.getElementById("subjectsEditContainer").innerHTML = "";
+        } else if (sectionName === "contacts") {
+          loadContacts();
+        }
+      }
+
+      function adminLogout() {
+        sessionStorage.removeItem("adminLoggedIn");
+        window.location.href = "index.html";
+      }
+
+      function toggleTheme() {
+        const body = document.body;
+        const navbar = document.getElementById("navbar");
+        const moonIcon = document.getElementById("moonIcon");
+        const sunIcon = document.getElementById("sunIcon");
+
+        if (body.classList.contains("light-mode")) {
+          body.classList.remove("light-mode");
+          body.classList.add("dark-mode");
+          navbar.classList.remove("light-mode");
+          navbar.classList.add("dark-mode");
+          moonIcon.classList.add("hidden");
+          sunIcon.classList.remove("hidden");
+          localStorage.setItem("theme", "dark");
+        } else {
+          body.classList.remove("dark-mode");
+          body.classList.add("light-mode");
+          navbar.classList.remove("dark-mode");
+          navbar.classList.add("light-mode");
+          sunIcon.classList.add("hidden");
+          moonIcon.classList.remove("hidden");
+          localStorage.setItem("theme", "light");
+        }
+      }
+
+      // Load saved theme
+      const savedTheme = localStorage.getItem("theme") || "light";
+      if (
+        savedTheme === "dark" &&
+        document.body.classList.contains("light-mode")
+      ) {
+        toggleTheme();
+      }
+
+      // File Upload
+      const fileUploadArea = document.getElementById("fileUploadArea");
+      const documentFile = document.getElementById("documentFile");
+
+      if (fileUploadArea && documentFile) {
+        fileUploadArea.addEventListener("click", () => documentFile.click());
+
+        fileUploadArea.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          fileUploadArea.classList.add("drag-over");
+        });
+
+        fileUploadArea.addEventListener("dragleave", () => {
+          fileUploadArea.classList.remove("drag-over");
+        });
+
+        fileUploadArea.addEventListener("drop", (e) => {
+          e.preventDefault();
+          fileUploadArea.classList.remove("drag-over");
+          if (e.dataTransfer.files.length > 0) {
+            documentFile.files = e.dataTransfer.files;
+            updateFileName();
+          }
+        });
+
+        documentFile.addEventListener("change", updateFileName);
+      }
+
+      function updateFileName() {
+        const file = documentFile.files[0];
+        if (file) {
+          document.getElementById("selectedFileName").textContent =
+            `✓ Selected: ${file.name}`;
+        }
+      }
+
+      // Upload Document
+      function uploadDocument() {
+        const course = document.getElementById("docCourse").value;
+        const semester = document.getElementById("docSemester").value;
+        const subject = document.getElementById("docSubject").value;
+        const type = document.getElementById("docType").value;
+        const file = documentFile.files[0];
+
+        if (!course || !semester || !subject || !type || !file) {
+          alert("Please fill all fields and select a file");
+          return;
+        }
+
+        // Read file as base64
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const documents = JSON.parse(
+            localStorage.getItem("adminDocuments") || "[]",
+          );
+          documents.push({
+            id: Date.now(),
+            course,
+            semester,
+            subject,
+            type,
+            fileName: file.name,
+            fileData: e.target.result,
+            uploadDate: new Date().toLocaleString(),
+          });
+          localStorage.setItem("adminDocuments", JSON.stringify(documents));
+
+          // Reset form
+          document.getElementById("docCourse").value = "";
+          document.getElementById("docSemester").value = "";
+          document.getElementById("docSubject").value = "";
+          document.getElementById("docType").value = "";
+          documentFile.value = "";
+          document.getElementById("selectedFileName").textContent = "";
+
+          alert("Document uploaded successfully!");
+          loadDocuments();
+          updateDashboard();
+        };
+        reader.onerror = function () {
+          alert("Error reading file. Please try again.");
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function loadDocuments() {
+        const documents = JSON.parse(
+          localStorage.getItem("adminDocuments") || "[]",
+        );
+        const documentsList = document.getElementById("documentsList");
+
+        if (documents.length === 0) {
+          documentsList.innerHTML =
+            '<div class="empty-state" style="grid-column: 1/-1;">No documents uploaded yet</div>';
+          return;
+        }
+
+        documentsList.innerHTML = documents
+          .map(
+            (doc) => `
+                <div class="admin-list-item">
+                    <div>
+                        <strong>${doc.course} - Sem ${doc.semester}</strong><br>
+                        <small>${doc.type.toUpperCase()} • ${doc.uploadDate}</small>
+                    </div>
+                    <div>${doc.subject}</div>
+                    <div>
+                        <button class="btn-delete" onclick="deleteDocument(${doc.id})">Delete</button>
+                    </div>
+                </div>
+            `,
+          )
+          .join("");
+      }
+
+      function deleteDocument(id) {
+        if (confirm("Delete this document?")) {
+          let documents = JSON.parse(
+            localStorage.getItem("adminDocuments") || "[]",
+          );
+          documents = documents.filter((doc) => doc.id !== id);
+          localStorage.setItem("adminDocuments", JSON.stringify(documents));
+          loadDocuments();
+          updateDashboard();
+        }
+      }
+
+      // Notices Management
+      function addNotice() {
+        const title = document.getElementById("noticeTitle").value;
+        const content = document.getElementById("noticeContent").value;
+        const type = document.getElementById("noticeType").value;
+
+        if (!title || !content) {
+          alert("Please fill all fields");
+          return;
+        }
+
+        const notices = JSON.parse(
+          localStorage.getItem("adminNotices") || "[]",
+        );
+        notices.push({
+          id: Date.now(),
+          title,
+          content,
+          type,
+          date: new Date().toLocaleString(),
+        });
+        localStorage.setItem("adminNotices", JSON.stringify(notices));
+
+        // Reset form
+        document.getElementById("noticeTitle").value = "";
+        document.getElementById("noticeContent").value = "";
+        document.getElementById("noticeType").value = "info";
+
+        alert("Notice posted successfully!");
+        loadNotices();
+        updateDashboard();
+        updateHeaderMarquee();
+      }
+
+      function loadNotices() {
+        const notices = JSON.parse(
+          localStorage.getItem("adminNotices") || "[]",
+        );
+        const noticesList = document.getElementById("noticesList");
+
+        if (notices.length === 0) {
+          noticesList.innerHTML =
+            '<div class="empty-state" style="grid-column: 1/-1;">No notices posted yet</div>';
+          return;
+        }
+
+        // Sort by date (newest first)
+        notices.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        noticesList.innerHTML = notices
+          .map(
+            (notice) => `
+                <div class="admin-list-item">
+                    <div>
+                        <strong>${notice.title}</strong><br>
+                        <small>${notice.date}</small>
+                    </div>
+                    <div>
+                        <span style="display: inline-block; padding: 0.25rem 0.75rem; background: #3b82f6; color: white; border-radius: 0.25rem; font-size: 0.75rem; text-transform: capitalize;">
+                            ${notice.type}
+                        </span>
+                    </div>
+                    <div>
+                        <button class="btn-delete" onclick="deleteNotice(${notice.id})">Delete</button>
+                    </div>
+                </div>
+            `,
+          )
+          .join("");
+      }
+
+      function deleteNotice(id) {
+        if (confirm("Delete this notice?")) {
+          let notices = JSON.parse(
+            localStorage.getItem("adminNotices") || "[]",
+          );
+          notices = notices.filter((notice) => notice.id !== id);
+          localStorage.setItem("adminNotices", JSON.stringify(notices));
+          loadNotices();
+          updateDashboard();
+          updateHeaderMarquee();
+        }
+      }
+
+      // Update marquee in header when notices change
+      function updateHeaderMarquee() {
+        const notices = JSON.parse(
+          localStorage.getItem("adminNotices") || "[]",
+        );
+        const marqueeContent = document.getElementById("marqueeContent");
+
+        if (!marqueeContent) return;
+
+        if (notices.length === 0) {
+          marqueeContent.innerHTML = "";
+          return;
+        }
+
+        notices.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        let marqueeHTML = "";
+        notices.forEach((notice) => {
+          marqueeHTML += `<div class="marquee-item">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+            ${notice.title}
+          </div>`;
+        });
+        marqueeHTML += marqueeHTML; // Duplicate for seamless loop
+        marqueeContent.innerHTML = marqueeHTML;
+      }
+
+      // Contact Messages
+      function loadContacts() {
+        const contacts = JSON.parse(
+          localStorage.getItem("adminContacts") || "[]",
+        );
+        const contactsList = document.getElementById("contactsList");
+
+        if (contacts.length === 0) {
+          contactsList.innerHTML =
+            '<div class="empty-state" style="grid-column: 1/-1;">No messages received yet</div>';
+          return;
+        }
+
+        // Sort by date (newest first)
+        contacts.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        contactsList.innerHTML = contacts
+          .map(
+            (contact) => `
+                <div class="admin-list-item">
+                    <div>
+                        <strong>${contact.name}</strong><br>
+                        <small>${contact.email} • ${contact.date}</small>
+                    </div>
+                    <div>${contact.message}</div>
+                    <div>
+                        <button class="btn-delete" onclick="deleteContact(${contact.id})">Delete</button>
+                    </div>
+                </div>
+            `,
+          )
+          .join("");
+      }
+
+      function deleteContact(id) {
+        if (confirm("Delete this message?")) {
+          let contacts = JSON.parse(
+            localStorage.getItem("adminContacts") || "[]",
+          );
+          contacts = contacts.filter((contact) => contact.id !== id);
+          localStorage.setItem("adminContacts", JSON.stringify(contacts));
+          loadContacts();
+          updateDashboard();
+        }
+      }
+
+      // Dashboard Update
+      function updateDashboard() {
+        const documents = JSON.parse(
+          localStorage.getItem("adminDocuments") || "[]",
+        );
+        const notices = JSON.parse(
+          localStorage.getItem("adminNotices") || "[]",
+        );
+        const contacts = JSON.parse(
+          localStorage.getItem("adminContacts") || "[]",
+        );
+
+        document.getElementById("totalDocuments").textContent =
+          documents.length;
+        document.getElementById("totalNotices").textContent = notices.length;
+        document.getElementById("totalMessages").textContent = contacts.length;
+      }
+
+      // ============================================
+      // MANAGE SUBJECTS FUNCTIONS
+      // ============================================
+      function loadDocumentSubjects() {
+        const course = document.getElementById("docCourse").value;
+        const semester = document.getElementById("docSemester").value;
+        const subjectSelect = document.getElementById("docSubject");
+
+        if (!course || !semester) {
+          subjectSelect.innerHTML = '<option value="">Select Subject</option>';
+          return;
+        }
+
+        // Get custom subjects or use default
+        const customSubjects = JSON.parse(
+          localStorage.getItem("customSubjects") || "{}",
+        );
+        const key = course + "_" + semester;
+
+        // Define default subjects (same structure as semesterData)
+        const defaultSubjects = {
+          BCA_1: [
+            "Computer Fundamentals",
+            "Programming in C",
+            "Mathematics I",
+            "Digital Electronics",
+            "English Communication",
+          ],
+          BCA_2: [
+            "Data Structures",
+            "Programming in C++",
+            "Mathematics II",
+            "Computer Organization",
+            "Environmental Studies",
+          ],
+          BCA_3: [
+            "Database Management Systems",
+            "Object-Oriented Programming (Java)",
+            "Operating Systems",
+            "Software Engineering",
+            "Discrete Mathematics",
+          ],
+          BCA_4: [
+            "Web Technologies (HTML, CSS, JS)",
+            "Python Programming",
+            "Computer Networks",
+            "Theory of Computation",
+            "Numerical Methods",
+          ],
+          BCA_5: [
+            "Linux & Shell Programming",
+            "Computer Graphics",
+            "PHP & MySQL",
+            "Data Mining",
+            "Compiler Design",
+          ],
+          BCA_6: [
+            "Artificial Intelligence",
+            "Mobile Application Development",
+            "Cloud Computing",
+            "Information Security",
+            "Project Work I",
+          ],
+          BCA_7: [
+            "Machine Learning",
+            "Big Data Analytics",
+            "Blockchain Technology",
+            "DevOps",
+            "Project Work II",
+          ],
+          BCA_8: [
+            "Deep Learning",
+            "Internet of Things (IoT)",
+            "Cyber Security",
+            "Quantum Computing",
+            "Final Project & Internship",
+          ],
+          BITM_1: [
+            "Introduction to IT Management",
+            "Foundation OF Business Management",
+            "Mathematics",
+            "C Programming",
+          ],
+          BITM_2: [
+            "Digital logic",
+            "Discrete Structure",
+            "Business Communication",
+            "Object-Oriented Programming with JAVA",
+            "Organizational Behavior and HRM",
+          ],
+          BITM_3: [
+            "Data Structures & Algorithms",
+            "Network Administration",
+            "Financial Management",
+            "Software Engineering",
+            "IT Project Management",
+          ],
+          BITM_4: [
+            "System Analysis & Design",
+            "E-Commerce",
+            "Enterprise Resource Planning",
+            "Mobile Application Development",
+            "Business Intelligence",
+          ],
+          BITM_5: [
+            "Cloud Computing",
+            "IT Security Management",
+            "Strategic Management",
+            "Data Analytics",
+            "Digital Marketing",
+          ],
+          BITM_6: [
+            "Artificial Intelligence",
+            "IT Governance",
+            "Supply Chain Management",
+            "Big Data Technologies",
+            "Innovation Management",
+          ],
+          BITM_7: [
+            "Blockchain Technology",
+            "IT Service Management",
+            "Business Process Management",
+            "IoT Applications",
+            "Capstone Project I",
+          ],
+          BITM_8: [
+            "Digital Transformation",
+            "IT Audit & Compliance",
+            "Change Management",
+            "Emerging Technologies",
+            "Capstone Project II",
+          ],
+        };
+
+        const subjects = customSubjects[key] || defaultSubjects[key] || [];
+
+        subjectSelect.innerHTML = '<option value="">Select Subject</option>';
+        subjects.forEach((subject) => {
+          const option = document.createElement("option");
+          option.value = subject;
+          option.textContent = subject;
+          subjectSelect.appendChild(option);
+        });
+      }
+
+      function loadSubjectsForSemester() {
+        const course = document.getElementById("subjectCourse").value;
+        const semester = document.getElementById("subjectSemester").value;
+        const container = document.getElementById("subjectsEditContainer");
+
+        if (!course || !semester) {
+          container.innerHTML = "";
+          return;
+        }
+
+        // Get custom subjects or use default
+        const customSubjects = JSON.parse(
+          localStorage.getItem("customSubjects") || "{}",
+        );
+        const key = course + "_" + semester;
+
+        // Define default subjects (same structure as semesterData)
+        const defaultSubjects = {
+          BCA_1: [
+            "Computer Fundamentals",
+            "Programming in C",
+            "Mathematics I",
+            "Digital Electronics",
+            "English Communication",
+          ],
+          BCA_2: [
+            "Data Structures",
+            "Programming in C++",
+            "Mathematics II",
+            "Computer Organization",
+            "Environmental Studies",
+          ],
+          BCA_3: [
+            "Database Management Systems",
+            "Object-Oriented Programming (Java)",
+            "Operating Systems",
+            "Software Engineering",
+            "Discrete Mathematics",
+          ],
+          BCA_4: [
+            "Web Technologies (HTML, CSS, JS)",
+            "Python Programming",
+            "Computer Networks",
+            "Theory of Computation",
+            "Numerical Methods",
+          ],
+          BCA_5: [
+            "Linux & Shell Programming",
+            "Computer Graphics",
+            "PHP & MySQL",
+            "Data Mining",
+            "Compiler Design",
+          ],
+          BCA_6: [
+            "Artificial Intelligence",
+            "Mobile Application Development",
+            "Cloud Computing",
+            "Information Security",
+            "Project Work I",
+          ],
+          BCA_7: [
+            "Machine Learning",
+            "Big Data Analytics",
+            "Blockchain Technology",
+            "DevOps",
+            "Project Work II",
+          ],
+          BCA_8: [
+            "Deep Learning",
+            "Internet of Things (IoT)",
+            "Cyber Security",
+            "Quantum Computing",
+            "Final Project & Internship",
+          ],
+          BITM_1: [
+            "Introduction to IT Management",
+            "Foundation OF Business Management",
+            "Mathematics",
+            "C Programming",
+          ],
+          BITM_2: [
+            "Digital logic",
+            "Discrete Structure",
+            "Business Communication",
+            "Object-Oriented Programming with JAVA",
+            "Organizational Behavior and HRM",
+          ],
+          BITM_3: [
+            "Data Structures & Algorithms",
+            "Network Administration",
+            "Financial Management",
+            "Software Engineering",
+            "IT Project Management",
+          ],
+          BITM_4: [
+            "System Analysis & Design",
+            "E-Commerce",
+            "Enterprise Resource Planning",
+            "Mobile Application Development",
+            "Business Intelligence",
+          ],
+          BITM_5: [
+            "Cloud Computing",
+            "IT Security Management",
+            "Strategic Management",
+            "Data Analytics",
+            "Digital Marketing",
+          ],
+          BITM_6: [
+            "Artificial Intelligence",
+            "IT Governance",
+            "Supply Chain Management",
+            "Big Data Technologies",
+            "Innovation Management",
+          ],
+          BITM_7: [
+            "Blockchain Technology",
+            "IT Service Management",
+            "Business Process Management",
+            "IoT Applications",
+            "Capstone Project I",
+          ],
+          BITM_8: [
+            "Digital Transformation",
+            "IT Audit & Compliance",
+            "Change Management",
+            "Emerging Technologies",
+            "Capstone Project II",
+          ],
+        };
+
+        const subjects = customSubjects[key] || defaultSubjects[key] || [];
+
+        let html =
+          '<div class="admin-form"><h3 style="margin-bottom: 1rem;">Subjects for ' +
+          course +
+          " - Semester " +
+          semester +
+          "</h3>";
+        subjects.forEach((subject, index) => {
+          html +=
+            '<div class="form-group">' +
+            "<label>Subject " +
+            (index + 1) +
+            "</label>" +
+            '<input type="text" value="' +
+            subject +
+            '" id="subject_' +
+            index +
+            '" style="margin-bottom: 0.5rem;">' +
+            '<button class="btn-submit" style="width: 100%; font-size: 0.875rem; padding: 0.5rem;" onclick="updateSubject(\'' +
+            course +
+            "', '" +
+            semester +
+            "', " +
+            index +
+            ')">' +
+            "Update Subject" +
+            "</button>" +
+            "</div>";
+        });
+        html += "</div>";
+        container.innerHTML = html;
+      }
+
+      function updateSubject(course, semester, index) {
+        const newName = document.getElementById("subject_" + index).value;
+
+        if (!newName.trim()) {
+          alert("Subject name cannot be empty");
+          return;
+        }
+
+        // Get or create custom subjects object
+        let customSubjects = JSON.parse(
+          localStorage.getItem("customSubjects") || "{}",
+        );
+        const key = course + "_" + semester;
+
+        // Define default subjects
+        const defaultSubjects = {
+          BCA_1: [
+            "Computer Fundamentals",
+            "Programming in C",
+            "Mathematics I",
+            "Digital Electronics",
+            "English Communication",
+          ],
+          BCA_2: [
+            "Data Structures",
+            "Programming in C++",
+            "Mathematics II",
+            "Computer Organization",
+            "Environmental Studies",
+          ],
+          BCA_3: [
+            "Database Management Systems",
+            "Object-Oriented Programming (Java)",
+            "Operating Systems",
+            "Software Engineering",
+            "Discrete Mathematics",
+          ],
+          BCA_4: [
+            "Web Technologies (HTML, CSS, JS)",
+            "Python Programming",
+            "Computer Networks",
+            "Theory of Computation",
+            "Numerical Methods",
+          ],
+          BCA_5: [
+            "Linux & Shell Programming",
+            "Computer Graphics",
+            "PHP & MySQL",
+            "Data Mining",
+            "Compiler Design",
+          ],
+          BCA_6: [
+            "Artificial Intelligence",
+            "Mobile Application Development",
+            "Cloud Computing",
+            "Information Security",
+            "Project Work I",
+          ],
+          BCA_7: [
+            "Machine Learning",
+            "Big Data Analytics",
+            "Blockchain Technology",
+            "DevOps",
+            "Project Work II",
+          ],
+          BCA_8: [
+            "Deep Learning",
+            "Internet of Things (IoT)",
+            "Cyber Security",
+            "Quantum Computing",
+            "Final Project & Internship",
+          ],
+          BITM_1: [
+            "Introduction to IT Management",
+            "Foundation OF Business Management",
+            "Mathematics",
+            "C Programming",
+          ],
+          BITM_2: [
+            "Digital logic",
+            "Discrete Structure",
+            "Business Communication",
+            "Object-Oriented Programming with JAVA",
+            "Organizational Behavior and HRM",
+          ],
+          BITM_3: [
+            "Data Structures & Algorithms",
+            "Network Administration",
+            "Financial Management",
+            "Software Engineering",
+            "IT Project Management",
+          ],
+          BITM_4: [
+            "System Analysis & Design",
+            "E-Commerce",
+            "Enterprise Resource Planning",
+            "Mobile Application Development",
+            "Business Intelligence",
+          ],
+          BITM_5: [
+            "Cloud Computing",
+            "IT Security Management",
+            "Strategic Management",
+            "Data Analytics",
+            "Digital Marketing",
+          ],
+          BITM_6: [
+            "Artificial Intelligence",
+            "IT Governance",
+            "Supply Chain Management",
+            "Big Data Technologies",
+            "Innovation Management",
+          ],
+          BITM_7: [
+            "Blockchain Technology",
+            "IT Service Management",
+            "Business Process Management",
+            "IoT Applications",
+            "Capstone Project I",
+          ],
+          BITM_8: [
+            "Digital Transformation",
+            "IT Audit & Compliance",
+            "Change Management",
+            "Emerging Technologies",
+            "Capstone Project II",
+          ],
+        };
+
+        // Initialize custom array with defaults if not exists
+        if (!customSubjects[key]) {
+          customSubjects[key] = [...(defaultSubjects[key] || [])];
+        }
+
+        // Update the subject at the given index
+        customSubjects[key][index] = newName;
+
+        // Save to localStorage
+        localStorage.setItem("customSubjects", JSON.stringify(customSubjects));
+
+        alert("Subject updated successfully!");
+        loadSubjectsForSemester();
+      }
+
+      // Initialize on page load
+      checkAdminLogin();
+      loadDocuments();
+      loadNotices();
+      loadContacts();
+      updateDashboard();
+      updateHeaderMarquee();
+    </script>
+  </body>
+</html>

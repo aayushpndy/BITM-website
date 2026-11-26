@@ -1,0 +1,6 @@
+.git
+.github
+.vscode
+.gitignore
+*.md
+node_modules
